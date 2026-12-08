@@ -1,50 +1,142 @@
-def issafe(arr,x,y,n):
-    for row in range(x):
-        if arr[row][y] ==1:
-            # Checking column attack
-            return False
-    row = x
-    col = y
-    #Checking Diagonal Attack
-    while row>=0 and col>=0:
-        if arr[row][col]==1:
-            return False
-        row-=1
-        col-=1
+class StudentNode:
+    def __init__(self, roll_no, name, marks):
+        self.roll_no = roll_no
+        self.name = name
+        self.marks = marks
+        self.next = None
 
-    row = x
-    col = y
-    #Checking Anti Diagonal Attack
-    while row>=0 and col<n:
-        if arr[row][col]==1:
-            return False
-        row-=1
-        col+=1
 
-    return True
+class StudentLinkedList:
+    def __init__(self):
+        self.head = None
 
-def nQueen(arr,x,n):
-    if x>=n:
-        return True
+    def add_student(self, roll_no, name, marks):
+        new_node = StudentNode(roll_no, name, marks)
 
-    for col in range(n):
-        if issafe(arr,x,col,n):
-            arr[x][col]=1
-            if nQueen(arr,x+1,n):
-                return True
-            arr[x][col] = 0
+        if self.head is None:
+            self.head = new_node
+        else:
+            current = self.head
+            while current.next:
+                current = current.next
+            current.next = new_node
 
-    return False
+        print("Student record added.")
 
-def main():
-    n = int(input("Enter number of Queens : "))
-    arr = [[0]*n for i in range(n)]
+    def delete_student(self, roll_no):
+        current = self.head
+        prev = None
 
-    if nQueen(arr,0,n):
-        for i in range(n):
-            for j in range(n):
-                print(arr[i][j],end=" ")
-            print()
+        while current:
+            if current.roll_no == roll_no:
+                if prev:
+                    prev.next = current.next
+                else:
+                    self.head = current.next
 
-if __name__ == '__main__':
-    main()
+                print("Student record deleted.")
+                return
+
+            prev = current
+            current = current.next
+
+        print("Student not found.")
+
+    def update_student(self, roll_no, new_name, new_marks):
+        current = self.head
+
+        while current:
+            if current.roll_no == roll_no:
+                current.name = new_name
+                current.marks = new_marks
+                print("Student record updated.")
+                return
+
+            current = current.next
+
+        print("Student not found.")
+
+    def search_student(self, roll_no):
+        current = self.head
+
+        while current:
+            if current.roll_no == roll_no:
+                print(f"Found: Roll No: {current.roll_no}, Name: {current.name}, Marks: {current.marks}")
+                return
+
+            current = current.next
+
+        print("Student not found.")
+
+    def display_students(self, sort_by="roll_no", ascending=True):
+        students = []
+        current = self.head
+
+        while current:
+            students.append((current.roll_no, current.name, current.marks))
+            current = current.next
+
+        if sort_by == "roll_no":
+            students.sort(key=lambda x: x[0], reverse=not ascending)
+        elif sort_by == "marks":
+            students.sort(key=lambda x: x[2], reverse=not ascending)
+
+        if not students:
+            print("No records to display.")
+            return
+
+        print("\nStudent Records:")
+
+        for s in students:
+            print(f"Roll No: {s[0]}, Name: {s[1]}, Marks: {s[2]}")
+
+
+def menu():
+    system = StudentLinkedList()
+
+    while True:
+        print("\n--- Student Record Management Menu ---")
+        print("1. Add Student")
+        print("2. Delete Student")
+        print("3. Update Student")
+        print("4. Search Student")
+        print("5. Display All Students")
+        print("6. Exit")
+
+        choice = input("Enter your choice (1-6): ")
+
+        if choice == '1':
+            roll = int(input("Enter Roll No: "))
+            name = input("Enter Name: ")
+            marks = int(input("Enter Marks: "))
+            system.add_student(roll, name, marks)
+
+        elif choice == '2':
+            roll = int(input("Enter Roll No to Delete: "))
+            system.delete_student(roll)
+
+        elif choice == '3':
+            roll = int(input("Enter Roll No to Update: "))
+            name = input("Enter New Name: ")
+            marks = int(input("Enter New Marks: "))
+            system.update_student(roll, name, marks)
+
+        elif choice == '4':
+            roll = int(input("Enter Roll No to Search: "))
+            system.search_student(roll)
+
+        elif choice == '5':
+            sort_key = input("Sort by 'roll_no' or 'marks': ").strip()
+            order = input("Order 'asc' or 'desc': ").strip()
+            ascending = order == 'asc'
+            system.display_students(sort_by=sort_key, ascending=ascending)
+
+        elif choice == '6':
+            print("Exiting Student Record Management System.")
+            break
+
+        else:
+            print("Invalid choice. Try again.")
+
+
+menu()
