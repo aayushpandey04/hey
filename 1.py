@@ -1,58 +1,41 @@
-
-graph = {
-    'A': ['B', 'C'],
-    'B': ['A', 'D', 'E'],
-    'C': ['A', 'F'],
-    'D': ['B'],
-    'E': ['B', 'F'],
-    'F': ['C', 'E']
-}
-
-# ---------------- DFS (Recursive) ----------------
-def dfs(graph, node, visited):
-    print(node, end=" ")
-    visited.add(node)
-
-    for neighbor in graph[node]:
-        if neighbor not in visited:
-            dfs(graph, neighbor, visited)
-
-# Function to ensure all vertices are covered
-def dfs_all(graph):
-    visited = set()
-    for node in graph:
-        if node not in visited:
-            dfs(graph, node, visited)
+def linear_search(arr, target):
+    for i in range(len(arr)):
+        if arr[i] == target:
+            return i
+    return -1
 
 
-# ---------------- BFS ----------------
-def bfs(graph, start, visited):
-    queue = []
+def binary_search(arr, target):
+    low = 0
+    high = len(arr) - 1
 
-    visited.add(start)
-    queue.append(start)
+    while low <= high:
+        mid = (low + high) // 2
 
-    while queue:
-        node = queue.pop(0)
-        print(node, end=" ")
+        if arr[mid] == target:
+            return mid
+        elif target < arr[mid]:
+            high = mid - 1
+        else:
+            low = mid + 1
 
-        for neighbor in graph[node]:
-            if neighbor not in visited:
-                visited.add(neighbor)
-                queue.append(neighbor)
-
-# Function to cover all vertices
-def bfs_all(graph):
-    visited = set()
-    for node in graph:
-        if node not in visited:
-            bfs(graph, node, visited)
+    return -1
 
 
+customer_ids = [1005, 1003, 1008, 1006, 1001]
+target = 1006
 
-print("DFS Traversal (All Vertices):")
-dfs_all(graph)
+result = linear_search(customer_ids, target)
 
-print("\nBFS Traversal (All Vertices):")
-bfs_all(graph)
+if result != -1:
+    print("Linear Search: ID found at index", result)
+else:
+    print("Linear Search: ID not found")
 
+sorted_ids = sorted(customer_ids)
+result = binary_search(sorted_ids, target)
+
+if result != -1:
+    print("Binary Search: ID found at index", result)
+else:
+    print("Binary Search: ID not found")
