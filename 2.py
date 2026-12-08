@@ -1,76 +1,41 @@
-def aStarAlgo(start_node, stop_node):
-    open_set = set([start_node])
-    closed_set = set()
-    g = {}
-    parents = {}
 
-    g[start_node] = 0
-    parents[start_node] = start_node
+def selection_sort(arr):
+    n = len(arr)
 
-    while open_set:
-        n = None
+    for i in range(n):
+        min_idx = i
 
-        for v in open_set:
-            if n is None or g[v] + heuristic(v) < g[n] + heuristic(n):
-                n = v
+        for j in range(i + 1, n):
+            if arr[j] < arr[min_idx]:
+                min_idx = j
 
-        if n == stop_node:
-            path = []
-            while parents[n] != n:
-                path.append(n)
-                n = parents[n]
-            path.append(start_node)
-            path.reverse()
-            print("Path found:", path)
-            return
+        arr[i], arr[min_idx] = arr[min_idx], arr[i]
 
-        for (m, weight) in Graph_nodes.get(n, []):
-            if m not in open_set and m not in closed_set:
-                open_set.add(m)
-                parents[m] = n
-                g[m] = g[n] + weight
-            else:
-                if g[m] > g[n] + weight:
-                    g[m] = g[n] + weight
-                    parents[m] = n
-                    if m in closed_set:
-                        closed_set.remove(m)
-                        open_set.add(m)
-
-        open_set.remove(n)
-        closed_set.add(n)
-
-    print("Path does not exist!")
+    return arr
 
 
-Graph_nodes = {}
-heuristic_values = {}
+def bubble_sort(arr):
+    n = len(arr)
 
-n = int(input("Enter number of nodes: "))
+    for i in range(n):
+        for j in range(0, n - i - 1):
+            if arr[j] > arr[j + 1]:
+                arr[j], arr[j + 1] = arr[j + 1], arr[j]
 
-
-for i in range(n):
-    node = input(f"Enter node {i+1}: ")
-    Graph_nodes[node] = []
-
-e = int(input("Enter number of edges: "))
-for i in range(e):
-    u = input("From node: ")
-    v = input("To node: ")
-    w = int(input("Weight: "))
-    Graph_nodes[u].append((v, w))
-    Graph_nodes[v].append((u, w))  
+    return arr
 
 
-for node in Graph_nodes:
-    heuristic_values[node] = int(input(f"Heuristic for {node}: "))
+salaries = [45000.50, 32000.75, 58000.00, 27500.25, 61000.80, 49000.60, 53000.90]
 
+sel_sorted = selection_sort(salaries.copy())
+print("Selection Sort:", sel_sorted)
 
-def heuristic(n):
-    return heuristic_values[n]
+bub_sorted = bubble_sort(salaries.copy())
+print("Bubble Sort   :", bub_sorted)
 
+top5 = bub_sorted[-5:][::-1]
 
-start = input("Enter start node: ")
-goal = input("Enter goal node: ")
+print("\nTop 5 Highest Salaries:")
 
-aStarAlgo(start, goal)
+for i, sal in enumerate(top5, 1):
+    print(f"{i}. {sal}")
