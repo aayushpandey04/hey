@@ -1,47 +1,114 @@
-def triage_system():
-    print("=== Hospital Expert System: Patient Triage Assistant ===")
+class Bucket:
+    def __init__(self, depth, size):
+        self.depth = depth
+        self.size = size
+        self.items = {}
 
-    name = input("Enter Patient Name: ")
-    age = int(input("Enter Age: "))
-    print("\nSelect Symptoms (Y/N):")
-    
-    chest_pain = input("Chest Pain? ").lower() == 'y'
-    short_breath = input("Shortness of Breath? ").lower() == 'y'
-    bleeding = input("Heavy Bleeding? ").lower() == 'y'
-    high_fever = input("High Fever? ").lower() == 'y'
-    injury = input("Recent Injury? ").lower() == 'y'
-    dizziness = input("Dizziness or Fainting? ").lower() == 'y'
-    stomach_pain = input("Severe Stomach Pain? ").lower() == 'y'
+    def is_full(self):
+        return len(self.items) >= self.size
 
-    print("\nAnalyzing symptoms...")
+    def insert(self, key, value):
+        self.items[key] = value
 
-    if bleeding or injury:
-        department = "Emergency Room (ER)"
-        advice = "Immediate attention required. Proceed to the ER."
-    elif chest_pain or short_breath:
-        department = "Cardiology"
-        advice = "Cardiac symptoms detected. Visit Cardiology immediately."
-    elif high_fever and age < 12:
-        department = "Pediatrics"
-        advice = "High fever in child. Visit Pediatrics urgently."
-    elif high_fever:
-        department = "General Medicine"
-        advice = "Consult a general physician for evaluation."
-    elif dizziness:
-        department = "Neurology"
-        advice = "Neurological symptoms present. Visit Neurology."
-    elif stomach_pain:
-        department = "Gastroenterology"
-        advice = "Visit a gastroenterologist for further diagnosis."
-    else:
-        department = "Outpatient (OPD)"
-        advice = "No critical symptoms. You may proceed to OPD."
+    def delete(self, key):
+        if key in self.items:
+            del self.items[key]
 
-    print(f"\n=== Patient Report ===")
-    print(f"Name: {name}")
-    print(f"Recommended Department: {department}")
-    print(f"Advice: {advice}")
+    def search(self, key):
+        return self.items.get(key, None)
 
 
-if __name__ == "__main__":
-    triage_system()
+class ExtendibleHashTable:
+    def __init__(self, bucket_size=2):
+        self.global_depth = 1
+        self.bucket_size = bucket_size
+        self.directory = [Bucket(1, bucket_size) for _ in range(2)]
+
+    def _hash(self, key):
+        return hash(key) & ((1 << self.global_depth) - 1)
+
+    def insert(self, key, value):
+        index = self._hash(key)
+        bucket = self.directory[index]
+
+        if key in bucket.items or not bucket.is_full():
+            bucket.insert(key, value)
+            print(f"Inserted ({key}, {value}) into bucket {index}")
+            return
+
+        print(f"Bucket {index} is full. Splitting...")
+        self._split_bucket(index)
+        self.insert(key, value)
+
+    def _split_bucket(self, index):
+        old_bucket = self.directory[index]
+        local_depth = old_bucket.depth
+
+        if local_depth == self.global_depth:
+            self._double_directory()
+
+        new_bucket = Bucket(local_depth + 1, self.bucket_size)
+        old_bucket.depth = local_depth + 1
+
+        for i in range(len(self.directory)):
+            if self.directory[i] is old_bucket and ((i >> local_depth) & 1):
+                self.directory[i] = new_bucket
+
+        old_items = list(old_bucket.items.items())
+        old_bucket.items.clear()
+
+        for key, value in old_items:
+            new_index = self._hash(key)
+            self.directory[new_index].insert(key, value)
+
+    def _double_directory(self):
+        print("Doubling directory size.")
+        self.directory += self.directory
+        self.global_depth += 1
+
+    def search(self, key):
+        index = self._hash(key)
+        value = self.directory[index].search(key)
+
+        if value is not None:
+            print(f"Found key {key} with value {value} in bucket {index}")
+        else:
+            print(f"Key {key} not found.")
+
+        return value
+
+    def delete(self, key):
+        index = self._hash(key)
+        bucket = self.directory[index]
+
+        if key in bucket.items:
+            bucket.delete(key)
+            print(f"Key {key} deleted from bucket {index}")
+        else:
+            print("Key", key, "not found for deletion.")
+
+    def display(self):
+        seen = set()
+        print("\nDirectory:")
+
+        for i, bucket in enumerate(self.directory):
+            if id(bucket) not in seen:
+                seen.add(id(bucket))
+                print(f"Bucket {i} (depth = {bucket.depth}): {bucket.items}")
+
+
+ht = ExtendibleHashTable(bucket_size=2)
+
+ht.insert(1, "One")
+ht.insert(2, "Two")
+ht.insert(3, "Three")
+ht.insert(4, "Four")
+ht.insert(5, "Five")
+
+ht.display()
+
+ht.search(3)
+ht.delete(3)
+ht.search(3)
+
+ht.display()
