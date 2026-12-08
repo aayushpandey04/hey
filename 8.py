@@ -68,11 +68,10 @@ class BST:
              
         return root 
  
-# --- Execution --- 
+ 
 bst = BST() 
 root = None 
  
-# Insert keys 
 for key in [50, 30, 20, 40, 70, 60, 80]: 
     root = bst.insert(root, key) 
  
@@ -80,11 +79,11 @@ print("Inorder Traversal :", bst.inorder(root))
 print("Preorder Traversal :", bst.preorder(root)) 
 print("Postorder Traversal :", bst.postorder(root)) 
  
-# Search for a key 
+
 search_result = bst.search(root, 40) 
 print("Search 40: ", "Found" if search_result else "Not Found") 
  
-# Delete a key 
+
 root = bst.delete(root, 20) 
 print("After deleting 20 (Inorder):", bst.inorder(root)) 
  
