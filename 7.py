@@ -1,19 +1,83 @@
-# Given string
-s = "Hello World"
+from collections import deque
 
-print("Original String:", s)
+locations = ['A', 'B', 'C', 'D']
+location_index = {name: idx for idx, name in enumerate(locations)}
 
-# AND operation with 127
-and_result = ""
-for ch in s:
-    and_result += chr(ord(ch) & 127)
+adj_matrix = [
+    [0, 1, 1, 0],
+    [1, 0, 0, 1],
+    [1, 0, 0, 1],
+    [0, 1, 1, 0]
+]
 
-print("After AND with 127:", and_result)
 
-# XOR operation with 127
-xor_result = ""
-for ch in s:
-    xor_result += chr(ord(ch) ^ 127)
+def dfs_matrix(start):
+    visited = [False] * len(locations)
+    result = []
 
-# Use repr() to safely display non-printable characters
-print("After XOR with 127:", repr(xor_result))
+    def dfs(node):
+        visited[node] = True
+        result.append(locations[node])
+
+        for neighbor in range(len(adj_matrix)):
+            if adj_matrix[node][neighbor] == 1 and not visited[neighbor]:
+                dfs(neighbor)
+
+    dfs(location_index[start])
+    return result
+
+
+adj_list = {
+    'A': ['B', 'C'],
+    'B': ['A', 'D'],
+    'C': ['A', 'D'],
+    'D': ['B', 'C']
+}
+
+
+def bfs_list(start):
+    visited = set()
+    queue = deque([start])
+    result = []
+
+    while queue:
+        node = queue.popleft()
+
+        if node not in visited:
+            visited.add(node)
+            result.append(node)
+
+            for neighbor in adj_list[node]:
+                if neighbor not in visited:
+                    queue.append(neighbor)
+
+    return result
+
+
+def menu():
+    print("\n====== Menu ======")
+    print("1. DFS")
+    print("2. BFS")
+    print("3. Exit")
+
+
+while True:
+    menu()
+    choice = input("Enter your choice: ")
+
+    if choice == '1':
+        start_location = 'A'
+        dfs_result = dfs_matrix(start_location)
+        print("DFS Traversal (using adjacency matrix):", dfs_result)
+
+    elif choice == '2':
+        start_location = 'A'
+        bfs_result = bfs_list(start_location)
+        print("BFS Traversal (using adjacency list):", bfs_result)
+
+    elif choice == '3':
+        print("Exiting...")
+        break
+
+    else:
+        print("Invalid choice. Try again.")
