@@ -1,20 +1,70 @@
-def selectionSort(arr):
-    n = len(arr)
+class TextEditor:
+    def __init__(self):
+        self.document = ""
+        self.undo_stack = []
+        self.redo_stack = []
 
-    for i in range(n):
-        min_idx = i
-        for j in range(i+1, n):
-            if arr[j] < arr[min_idx]:
-                min_idx = j
+    def make_change(self, change):
+        self.undo_stack.append(self.document)
+        self.document += change
+        self.redo_stack.clear()
+        print("\nChange made.")
+        self.display_state()
 
-        # Swap the found minimum element with the first element
-        arr[i], arr[min_idx] = arr[min_idx], arr[i]
+    def undo_action(self):
+        if self.undo_stack:
+            self.redo_stack.append(self.document)
+            self.document = self.undo_stack.pop()
+            print("\nUndo performed.")
+        else:
+            print("\nNo more actions to undo.")
 
-    return arr
+        self.display_state()
 
-# Main function
-if __name__ == '__main__':
-    arr = list(map(int, input("Enter the elements separated by space: ").split()))
-    print("Original array:", arr)
-    sorted_arr = selectionSort(arr)
-    print("Sorted array:", sorted_arr)
+    def redo_action(self):
+        if self.redo_stack:
+            self.undo_stack.append(self.document)
+            self.document = self.redo_stack.pop()
+            print("\nRedo performed.")
+        else:
+            print("\nNo more actions to redo.")
+
+        self.display_state()
+
+    def display_state(self):
+        print("Current Document State: '" + self.document + "'")
+
+    def run_editor(self):
+        while True:
+            print("\n--- MENU ---")
+            print("1. Make a Change")
+            print("2. Undo")
+            print("3. Redo")
+            print("4. Display Document State")
+            print("5. Exit")
+
+            choice = input("Enter your choice: ")
+
+            if choice == '1':
+                change = input("Enter text to add: ")
+                self.make_change(change)
+
+            elif choice == '2':
+                self.undo_action()
+
+            elif choice == '3':
+                self.redo_action()
+
+            elif choice == '4':
+                self.display_state()
+
+            elif choice == '5':
+                print("Exiting...")
+                break
+
+            else:
+                print("Invalid choice. Try again.")
+
+
+editor = TextEditor()
+editor.run_editor()
