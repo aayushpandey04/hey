@@ -61,7 +61,7 @@ class BST:
             elif root.right is None: 
                 return root.left 
                  
-            # Node with two children: Get the inorder successor 
+            
             temp = self.minValueNode(root.right) 
             root.key = temp.key 
             root.right = self.delete(root.right, temp.key) 
