@@ -1,40 +1,60 @@
+class HashTable:
+    def __init__(self, size=10):
+        self.size = size
+        self.table = [[] for _ in range(size)]
+
+    def _hash_function(self, key):
+        return key % self.size
+
+    def insert(self, key, value):
+        index = self._hash_function(key)
+
+        for pair in self.table[index]:
+            if pair[0] == key:
+                pair[1] = value
+                print(f"Updated key {key} with value {value}")
+                return
+
+        self.table[index].append([key, value])
+        print(f"Inserted key {key} with value {value}")
+
+    def search(self, key):
+        index = self._hash_function(key)
+
+        for pair in self.table[index]:
+            if pair[0] == key:
+                return pair[1]
+
+        return None
+
+    def delete(self, key):
+        index = self._hash_function(key)
+
+        for i, pair in enumerate(self.table[index]):
+            if pair[0] == key:
+                del self.table[index][i]
+                print(f"Deleted key {key}")
+                return
+
+        print(f"Key {key} not found for deletion.")
+
+    def display(self):
+        print("\nHash Table:")
+
+        for i, bucket in enumerate(self.table):
+            print(f"Index {i}: {bucket}")
 
 
-def chatbot():
-    print("Chatbot: Hello! Welcome to our store support.")
-    print("Type 'exit' to end the chat.\n")
+ht = HashTable()
 
-    while True:
-        user_input = input("You: ").lower()
+ht.insert(15, "apple")
+ht.insert(25, "banana")
+ht.insert(35, "cherry")
 
-        if user_input == "exit":
-            print("Chatbot: Thank you! Have a great day ")
-            break
+print("Search 25:", ht.search(25))
 
-        elif "hello" in user_input or "hi" in user_input:
-            print("Chatbot: Hello! How can I help you?")
+ht.delete(25)
 
-        elif "order" in user_input and "status" in user_input:
-            print("Chatbot: Please provide your Order ID to check the status.")
+print("Search 25 after deletion:", ht.search(25))
 
-        elif "return" in user_input:
-            print("Chatbot: You can return items within 7 days of delivery.")
-
-        elif "refund" in user_input:
-            print("Chatbot: Refunds are processed within 3-5 business days.")
-
-        elif "delivery" in user_input:
-            print("Chatbot: Delivery usually takes 3-7 working days.")
-
-        elif "time" in user_input or "hours" in user_input:
-            print("Chatbot: Our store is open from 9 AM to 9 PM.")
-
-        elif "contact" in user_input:
-            print("Chatbot: You can contact us at support@example.com.")
-
-        else:
-            print("Chatbot: Sorry, I didn't understand that. Can you rephrase?")
-
-
-
-chatbot()
+ht.display()
